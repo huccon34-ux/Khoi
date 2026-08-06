@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobile Football 2D</title>
+
+<style>
+body{
+    margin:0;
+    background:#111;
+    overflow:hidden;
+}
+
+canvas{
+    background:#27ae60;
+    display:block;
+}
+
+button{
+    position:fixed;
+    border-radius:50%;
+    border:none;
+    font-size:25px;
+    opacity:0.8;
+}
+
+#up{
+    left:80px;
+    bottom:140px;
+}
+#down{
+    left:80px;
+    bottom:20px;
+}
+#left{
+    left:20px;
+    bottom:80px;
+}
+#right{
+    left:140px;
+    bottom:80px;
+}
+
+#shoot{
+    right:50px;
+    bottom:70px;
+    width:80px;
+    height:80px;
+    background:#ffcc00;
+}
+
+.move{
+    width:60px;
+    height:60px;
+    background:white;
+}
+</style>
+
+</head>
+
+<body>
+
+<canvas id="game"></canvas>
+
+
+<button class="move" id="up">⬆</button>
+<button class="move" id="down">⬇</button>
+<button class="move" id="left">⬅</button>
+<button class="move" id="right">➡</button>
+
+<button id="shoot">⚽</button>
+
+
+<script>
+
+let canvas=document.getElementById("game");
+let ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+
+let player={
+x:100,
+y:canvas.height/2,
+r:25
+};
+
+
+let enemy={
+x:canvas.width-100,
+y:canvas.height/2,
+r:25
+};
+
+
+let ball={
+x:canvas.width/2,
+y:canvas.height/2,
+r:12,
+speed:10,
+dx:0
+};
+
+
+let move={
+up:false,
+down:false,
+left:false,
+right:false
+};
+
+
+function hold(id,key){
+
+let b=document.getElementById(id);
+
+b.ontouchstart=()=>{
+move[key]=true;
+};
+
+b.ontouchend=()=>{
+move[key]=false;
+};
+
+}
+
+hold("up","up");
+hold("down","down");
+hold("left","left");
+hold("right","right");
+
+
+document.getElementById("shoot").ontouchstart=()=>{
+
+let d=Math.hypot(
+ball.x-player.x,
+ball.y-player.y
+);
+
+if(d<60){
+ball.dx=12;
+}
+
+};
+
+
+
+function update(){
+
+if(move.up)player.y-=6;
+if(move.down)player.y+=6;
+if(move.left)player.x-=6;
+if(move.right)player.x+=6;
+
+
+ball.x+=ball.dx;
+ball.dx*=0.95;
+
+
+// chạm bóng
+if(Math.hypot(ball.x-player.x,ball.y-player.y)<45){
+
+ball.x=player.x+30;
+ball.y=player.y;
+
+}
+
+
+// AI
+if(enemy.y<ball.y)enemy.y+=3;
+if(enemy.y>ball.y)enemy.y-=3;
+
+if(enemy.x>ball.x)enemy.x-=2;
+
+
+// ghi bàn
+if(ball.x>canvas.width){
+
+alert("Bạn ghi bàn!");
+ball.x=canvas.width/2;
+ball.dx=0;
+
+}
+
+
+}
+
+
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+
+// sân
+ctx.strokeStyle="white";
+ctx.lineWidth=3;
+ctx.strokeRect(5,5,canvas.width-10,canvas.height-10);
+
+
+// cầu thủ
+ctx.fillStyle="blue";
+ctx.beginPath();
+ctx.arc(player.x,player.y,player.r,0,7);
+ctx.fill();
+
+
+ctx.fillStyle="red";
+ctx.beginPath();
+ctx.arc(enemy.x,enemy.y,enemy.r,0,7);
+ctx.fill();
+
+
+// bóng
+ctx.fillStyle="white";
+ctx.beginPath();
+ctx.arc(ball.x,ball.y,ball.r,0,7);
+ctx.fill();
+
+}
+
+
+
+function loop(){
+update();
+draw();
+requestAnimationFrame(loop);
+}
+
+loop();
+
+</script>
+
+</body>
+</html>
